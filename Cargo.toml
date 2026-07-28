@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/subscan-normalize",
+    "crates/subscan-codec",
+    "crates/subscan-bench",
+    "crates/subscan-parse",
+    "crates/subscan-index",
+    "crates/subscan-ctlog",
+    "crates/subscan-ingest",
+    "crates/subscan-query",
+    "crates/subscan-api",
+    "crates/subscan-cli",
+    "crates/subscan-backfill",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+
+[workspace.dependencies]
+addr = "0.15"
+idna = "1"
+zstd = "0.13"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+crossbeam-channel = "0.5"
+blake3 = "1"
+x509-parser = "0.17"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+[profile.bench]
+debug = true
