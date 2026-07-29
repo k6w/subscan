@@ -1,0 +1,12 @@
+[package]
+name = "subscan-normalize"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository = "https://github.com/k6w/subscan"
+
+[dependencies]
+addr = { workspace = true }
+idna = "1"
+thiserror = { workspace = true }
