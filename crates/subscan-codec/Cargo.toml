@@ -1,0 +1,12 @@
+[package]
+name = "subscan-codec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository = "https://github.com/k6w/subscan"
+
+[dependencies]
+zstd = { workspace = true }
+thiserror = { workspace = true }
+fsst = "10.0.0"
