@@ -1,0 +1,19 @@
+[package]
+name = "subscan-index"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository = "https://github.com/k6w/subscan"
+
+[dependencies]
+subscan-codec = { path = "../subscan-codec" }
+blake3 = { workspace = true }
+thiserror = { workspace = true }
+memmap2 = "0.9.11"
+serde_json.workspace = true
+
+[dev-dependencies]
+subscan-query = { path = "../subscan-query" }
+proptest = "1"
+tempfile = "3.27.0"
