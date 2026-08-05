@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ query }} — subscan{% endblock %}
+{% block content %}
+<form class="search-form" action="/search" method="get" id="search-form">
+    <input type="text" name="q" id="apex-input" value="{{ query }}"
+           autocomplete="off" spellcheck="false" aria-label="Apex domain">
+    <button type="submit">Search</button>
+</form>
+<div id="live-hint" class="notice" style="display:none"></div>
+
+{% if let Some(error) = error %}
+<div class="notice">{{ error }}</div>
+{% else if let Some(names) = names %}
+<div class="results-meta">
+    <span><strong>{{ total }}</strong> subdomains for <strong>{{ apex }}</strong>{% if total_pages > 1 %} · page {{ page }}/{{ total_pages }}{% endif %}</span>
+    <span class="actions">
+        <button class="copy-btn" id="copy-all" type="button">copy all</button>
+        <a href="/v1/search?apex={{ urlencoded_apex }}">raw</a>
+        <a href="/v1/search?apex={{ urlencoded_apex }}&format=json">json</a>
+        <a href="/v1/search?apex={{ urlencoded_apex }}&format=csv">csv</a>
+    </span>
+</div>
+
+{% if names.is_empty() %}
+<div class="notice">No subdomains on file for this domain (yet).</div>
+{% else %}
+<ul class="names">
+    {% for name in names %}
+    <li>{{ name }}</li>
+    {% endfor %}
+</ul>
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}<a href="/search?q={{ urlencoded_query }}&page={{ page - 1 }}">&larr; prev</a>{% else %}<span class="disabled">&larr; prev</span>{% endif %}
+    {% if page < total_pages %}<a href="/search?q={{ urlencoded_query }}&page={{ page + 1 }}">next &rarr;</a>{% else %}<span class="disabled">next &rarr;</span>{% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

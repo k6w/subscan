@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}subscan — subdomain enumeration via certificate transparency{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Search the subdomain index.</h1>
+    <p class="sub">Give it an apex domain and you get every subdomain on file.<br>Free, no token, live from the CT firehose.</p>
+</div>
+
+<form class="search-form" action="/search" method="get" id="search-form">
+    <input type="text" name="q" id="apex-input" placeholder="example.com" autofocus
+           autocomplete="off" spellcheck="false" aria-label="Apex domain">
+    <button type="submit">Search</button>
+</form>
+
+<div class="counter">
+    <strong>{{ total_records }}</strong> index records · {{ unique_names }}
+</div>
+
+<div class="ticker-box" id="ticker-box" style="display:none">
+    <div class="ticker-title">live from the CT firehose</div>
+    <ul class="names ticker" id="ticker"></ul>
+</div>
+{% endblock %}

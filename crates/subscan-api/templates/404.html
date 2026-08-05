@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}404 — subscan{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>404</h1>
+    <p class="sub">That page isn't in the index either.</p>
+    <form class="search-form" action="/search" method="get">
+        <input type="text" name="q" placeholder="example.com" aria-label="Apex domain">
+        <button type="submit">Search</button>
+    </form>
+</div>
+{% endblock %}

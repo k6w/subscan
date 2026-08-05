@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}docs — subscan{% endblock %}
+{% block content %}
+<div class="docs">
+    <h1 style="font-size:1.4rem">Documentation</h1>
+
+    <h2>Search the index</h2>
+    <p><code>GET /v1/search?apex=&lt;domain&gt;</code> returns one subdomain per line.
+    The apex must be a registrable domain (eTLD+1). Free, no token, 100 requests
+    per IP per day.</p>
+    <pre><code>curl "https://YOUR-SERVER/v1/search?apex=example.com"
+curl "https://YOUR-SERVER/v1/search?apex=example.com&format=json"
+curl "https://YOUR-SERVER/v1/search?apex=example.com&format=csv"</code></pre>
+    <table>
+        <tr><th>parameter</th><th>description</th></tr>
+        <tr><td><code>apex</code></td><td>required, registrable domain (eTLD+1)</td></tr>
+        <tr><td><code>format</code></td><td><code>text</code> (default) | <code>json</code> | <code>csv</code></td></tr>
+        <tr><td><code>limit</code></td><td>truncate results to N names</td></tr>
+    </table>
+    <p>subscan is fully free — no tokens, no tiers, no paid plans. The daily
+    limit exists purely as abuse protection.</p>
+    <p>Responses carry <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and
+    <code>X-Total-Count</code> headers. Exceeding the daily quota returns
+    <code>429</code> with <code>Retry-After</code>.</p>
+
+    <h2>MCP for agent clients</h2>
+    <p>Point any MCP client at the streamable HTTP endpoint. It shares the free
+    search budget of your IP. One tool: <code>search</code>.</p>
+    <pre><code>{
+  "mcpServers": {
+    "subscan": {
+      "type": "http",
+      "url": "https://YOUR-SERVER/mcp"
+    }
+  }
+}</code></pre>
+
+    <h2>CLI</h2>
+    <p>The <code>subscan</code> command queries this API directly:</p>
+    <pre><code>cargo install subscan-cli
+subscan search example.com
+subscan search example.com --format json --limit 100
+SUBSCAN_API_URL=https://YOUR-SERVER subscan search example.com</code></pre>
+
+    <h2>Health &amp; metrics</h2>
+    <p><code>GET /healthz</code> — liveness and index size.<br>
+       <code>GET /metrics</code> — Prometheus exposition.<br>
+       <code>GET /openapi.json</code> — machine-readable API spec.</p>
+</div>
+{% endblock %}
