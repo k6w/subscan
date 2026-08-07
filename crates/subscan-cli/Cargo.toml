@@ -1,0 +1,30 @@
+[package]
+name = "subscan-cli"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Fast subdomain enumeration via the subscan Certificate Transparency index"
+repository = "https://github.com/k6w/subscan"
+keywords = ["subdomain", "osint", "certificate-transparency", "recon", "security"]
+categories = ["command-line-utilities"]
+
+publish = false
+
+[[bin]]
+name = "subscan"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+futures = "0.3"
+serde_json = "1"
+
+[dev-dependencies]
+axum = { version = "0.8", features = ["tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+subscan-api = { path = "../subscan-api", version = "0.1.0" }
+subscan-codec = { path = "../subscan-codec", version = "0.1.0" }
+subscan-index = { path = "../subscan-index", version = "0.1.0" }
+tempfile = "3"
