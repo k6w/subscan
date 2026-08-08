@@ -1,0 +1,38 @@
+[package]
+name = "subscan-backfill"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository = "https://github.com/k6w/subscan"
+
+[[bin]]
+name = "subscan-backfill"
+path = "src/main.rs"
+
+[dependencies]
+subscan-normalize = { path = "../subscan-normalize" }
+subscan-codec = { path = "../subscan-codec" }
+subscan-index = { path = "../subscan-index" }
+subscan-parse = { path = "../subscan-parse" }
+subscan-ctlog = { path = "../subscan-ctlog" }
+subscan-api = { path = "../subscan-api" }
+subscan-query = { path = "../subscan-query" }
+
+tokio = { workspace = true }
+reqwest = { workspace = true, features = ["blocking", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+futures = "0.3"
+flate2 = "1.1.9"
+hickory-resolver = "0.25.2"
+hickory-proto = "0.25.2"
+tokio-tungstenite = { version = "0.26", features = ["native-tls"] }
+url = "2"
+urlencoding = "2"
+base64 = "0.22"
+
+[dev-dependencies]
+tempfile = "3"
+axum = { version = "0.8", features = ["tokio"] }
