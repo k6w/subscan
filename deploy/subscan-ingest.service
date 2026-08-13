@@ -1,0 +1,33 @@
+# subscan-ingest systemd unit (live CT log tailing)
+
+[Unit]
+Description=subscan CT log ingester
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=subscan
+Group=subscan
+WorkingDirectory=/opt/subscan
+ExecStart=/opt/subscan/bin/subscan-ingest \
+    /opt/subscan/data \
+    /opt/subscan/cursors.db \
+    --max-logs 8
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/subscan
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

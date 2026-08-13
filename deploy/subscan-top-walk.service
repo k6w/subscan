@@ -1,0 +1,16 @@
+[Unit]
+Description=subscan nightly top artifact walk
+
+[Service]
+Type=oneshot
+User=subscan
+Group=subscan
+WorkingDirectory=/opt/subscan
+ExecStart=/opt/subscan/bin/subscan-backfill top-walk --data-dir /opt/subscan/data
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/subscan
+PrivateTmp=true
+PrivateDevices=true

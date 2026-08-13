@@ -1,0 +1,36 @@
+# subscan-api systemd unit (HTTP query service)
+
+[Unit]
+Description=subscan CT log ingester
+After=network-online.target subscan-ingest.service
+Wants=network-online.target subscan-ingest.service
+
+[Service]
+Type=simple
+User=subscan
+Group=subscan
+WorkingDirectory=/opt/subscan
+ExecStart=/opt/subscan/bin/subscan-api \
+    --data-dir /opt/subscan/data \
+    --listen 127.0.0.1:8080 \
+    --rate-limit 100 \
+    --trust-proxy true \
+    --reload-secs 2
+
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/subscan
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,31 @@
+# Template unit for long-running backfill jobs (e.g. IA replay).
+#
+# Usage:
+#   systemctl start subscan-backfill@'ia-replay --data-dir\x2d/opt/subscan/data\x20--log-url\x20https://ct.example/log' 
+#
+# (systemd escapes spaces in the instance name with \x20; simpler to run
+# ia-replay inside tmux/screen for interactive sessions.)
+
+[Unit]
+Description=subscan backfill job (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=subscan
+Group=subscan
+WorkingDirectory=/opt/subscan
+ExecStart=/opt/subscan/bin/subscan-backfill %i
+Restart=no
+TimeoutStartSec=infinity
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/subscan
+PrivateTmp=true
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

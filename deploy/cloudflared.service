@@ -1,0 +1,34 @@
+# cloudflared tunnel — quick-tunnel mode (free, random trycloudflare.com URL)
+#
+# Quick tunnels need NO account or config:
+#   cloudflared tunnel --url http://127.0.0.1:8080
+# The printed https://<random>.trycloudflare.com URL is your public API URL
+# for the CLI (SUBSCAN_API_URL) until you register a real domain.
+#
+# For a stable named tunnel (requires a Cloudflare account + domain):
+#   cloudflared tunnel login
+#   cloudflared tunnel create subscan
+#   # route it: cloudflared tunnel route dns subscan api.yourdomain.com
+#   # then set credentials-file and the tunnel UUID below.
+
+[Unit]
+Description=Cloudflare Tunnel for subscan
+After=network-online.target subscan-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=subscan
+Group=subscan
+ExecStart=/usr/local/bin/cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target
