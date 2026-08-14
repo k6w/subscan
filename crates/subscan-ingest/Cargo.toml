@@ -1,0 +1,27 @@
+[package]
+name = "subscan-ingest"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository = "https://github.com/k6w/subscan"
+
+[[bin]]
+name = "subscan-ingest"
+path = "src/main.rs"
+
+[dev-dependencies]
+tempfile = "3"
+
+[dependencies]
+subscan-normalize = { path = "../subscan-normalize" }
+subscan-codec = { path = "../subscan-codec" }
+subscan-index = { path = "../subscan-index" }
+subscan-query = { path = "../subscan-query" }
+subscan-parse = { path = "../subscan-parse" }
+subscan-ctlog = { path = "../subscan-ctlog" }
+tokio = { workspace = true }
+reqwest = { workspace = true }
+crossbeam-channel = { workspace = true }
+thiserror = { workspace = true }
+serde_json.workspace = true

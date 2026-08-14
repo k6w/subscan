@@ -1,0 +1,16 @@
+[package]
+name = "subscan-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository = "https://github.com/k6w/subscan"
+
+[[bin]]
+name = "subscan-bench"
+path = "src/main.rs"
+
+[dependencies]
+subscan-normalize = { path = "../subscan-normalize" }
+subscan-query = { path = "../subscan-query" }
+subscan-codec = { path = "../subscan-codec" }
