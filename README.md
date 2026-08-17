@@ -1,6 +1,6 @@
 # subscan
 
-**Fully-free subdomain intelligence platform** — CT logs, passive DNS, web archives, code search, threat intel, and DNS probing in one self-hosted binary.
+Fully-free subdomain intelligence platform. CT logs, passive DNS, web archives, code search, threat intel, and DNS probing in one self-hosted binary.
 
 No tokens. No tiers. No paid plans. Just data.
 
@@ -41,7 +41,7 @@ mkdir data
 ./target/release/subscan-api --data-dir ./data --listen 127.0.0.1:8080
 ```
 
-Open <http://127.0.0.1:8080> — instant search, live ticker, dark mode.
+Open http://127.0.0.1:8080. Instant search, live ticker, dark mode.
 
 ### 4. Query
 
@@ -119,7 +119,7 @@ SUBSCAN_API_URL=http://localhost:8080 subscan search example.com
 
 ## Data Sources
 
-subscan aggregates **25+ free sources** across CT logs, passive DNS, web archives, code search, and threat intelligence.
+subscan aggregates 25+ free sources across CT logs, passive DNS, web archives, code search, and threat intelligence.
 
 ### CT Logs & Certificate Transparency
 
@@ -307,4 +307,4 @@ cargo build --release
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Licensed under the [MIT license](LICENSE-MIT).

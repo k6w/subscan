@@ -2,7 +2,7 @@
 name = "subscan-cli"
 version = "0.1.0"
 edition = "2024"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 description = "Fast subdomain enumeration via the subscan Certificate Transparency index"
 repository = "https://github.com/k6w/subscan"
 keywords = ["subdomain", "osint", "certificate-transparency", "recon", "security"]
