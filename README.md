@@ -1,10 +1,48 @@
 # subscan
 
-Fully-free subdomain intelligence platform. CT logs, passive DNS, web archives, code search, threat intel, and DNS probing in one self-hosted binary.
+## The absurdly fast, billion-scale subdomain intelligence engine you can run on one ordinary machine.
 
-No tokens. No tiers. No paid plans. Just data.
+**5.3 billion names. About 9 GiB on disk. 17 µs warm queries. Approximately zero index RAM.**
 
-```
+subscan turns the public internet's scattered subdomain exhaust—Certificate Transparency, passive DNS, web archives, code search, threat intelligence, and active probing—into one brutally compact, self-hosted search engine.
+
+No Elasticsearch cluster. No database server. No API tokens. No premium tier. No artificial scarcity. Just one Rust binary, your data, and answers fast enough to feel instantaneous.
+
+| The headline numbers | |
+|---|---:|
+| Extrapolated capacity | **5.3B names ≈ 9 GiB disk** |
+| Measured index density | **0.27 bytes/name** on multi-level-heavy data |
+| Warm query latency | **17 µs p50 · 29 µs p99** |
+| Cold query latency | **39 µs p50** |
+| Ingest throughput | **~260k names/sec** with bloom dedup |
+| Certificate parsing | **~730k certs/sec/core** |
+| Data sources | **25+ free sources** |
+| Index memory model | **mmap-backed · ~0 GiB heap** |
+
+> Internet-scale subdomain intelligence should not require internet-scale infrastructure.
+
+![subscan home — billion-scale subdomain search from one self-hosted binary](docs/screenshots/subscan-home.png)
+
+---
+
+## Search the internet's attack surface like it is a local file
+
+Give subscan an apex. Get every indexed subdomain in microseconds. Open a discovered host directly, copy the entire result set, or export it as raw text, JSON, or CSV.
+
+![subscan search results with direct host links and export controls](docs/screenshots/subscan-search.png)
+
+The same index is available everywhere you need it:
+
+- a minimal dark-mode web interface;
+- a scriptable CLI;
+- a streaming HTTP API with text, JSON, and CSV responses;
+- an MCP server that gives AI agents direct access to the index;
+- an SSE firehose for newly discovered names;
+- OpenAPI documentation and Prometheus metrics out of the box.
+
+![subscan built-in HTTP API and MCP documentation](docs/screenshots/subscan-api-docs.png)
+
+```console
 $ subscan search example.com
 api
 cdn
@@ -12,6 +50,8 @@ mail
 www
 ...
 ```
+
+This is not a thin UI wrapped around somebody else's paid API. subscan owns the entire pipeline: collection, normalization, lossless deduplication, compression, indexing, querying, streaming, and serving.
 
 ---
 

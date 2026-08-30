@@ -81,6 +81,10 @@ async fn search_page_renders_paginated_results() {
     );
     assert!(html.contains(">host000<"), "first page starts at host000");
     assert!(
+        html.contains("href=\"https://host000.webbysite.com\""),
+        "results include a safe open-host action"
+    );
+    assert!(
         !html.contains(">host100<"),
         "first page must not contain page-2 entries"
     );

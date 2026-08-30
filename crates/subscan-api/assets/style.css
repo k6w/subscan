@@ -143,7 +143,20 @@ ul.names li {
     border-bottom: 1px solid var(--border);
     font-size: 0.92rem;
     word-break: break-all;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
 }
+
+ul.names li .hostname { min-width: 0; }
+ul.names li .open-host {
+    color: var(--muted);
+    flex: none;
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+ul.names li .open-host:hover { color: var(--accent); }
 
 ul.names li:last-child { border-bottom: none; }
 ul.names li:hover { background: var(--code-bg); }
@@ -227,5 +240,5 @@ footer.site a { color: var(--muted); }
 .ticker-box { max-width: 34rem; margin: 2.5rem auto 0; text-align: left; }
 .ticker-title { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.08em; }
 ul.names.ticker { max-height: 12rem; overflow: hidden; }
-ul.names.ticker li { padding: 0.25rem 1rem; color: var(--muted); }
+ul.names.ticker li { padding: 0.25rem 1rem; color: var(--muted); display: block; }
 ul.names.ticker li:first-child { color: var(--accent); }

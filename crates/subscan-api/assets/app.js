@@ -49,8 +49,8 @@
     if (copyBtn) {
         copyBtn.addEventListener("click", function () {
             var names = Array.prototype.slice
-                .call(document.querySelectorAll("ul.names li"))
-                .map(function (li) { return li.textContent.trim(); });
+                .call(document.querySelectorAll("ul.names li .hostname"))
+                .map(function (name) { return name.textContent.trim(); });
             navigator.clipboard.writeText(names.join("\n")).then(function () {
                 var old = copyBtn.textContent;
                 copyBtn.textContent = "copied!";

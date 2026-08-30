@@ -26,7 +26,10 @@
 {% else %}
 <ul class="names">
     {% for name in names %}
-    <li>{{ name }}</li>
+    <li>
+        <span class="hostname">{{ name }}</span>
+        <a class="open-host" href="https://{{ name }}.{{ apex }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ name }}.{{ apex }}">open ↗</a>
+    </li>
     {% endfor %}
 </ul>
 {% if total_pages > 1 %}
