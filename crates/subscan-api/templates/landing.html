@@ -1,23 +1,77 @@
 {% extends "base.html" %}
-{% block title %}subscan — subdomain enumeration via certificate transparency{% endblock %}
+{% import "parts.html" as parts %}
+{% block title %}subscan: every subdomain of any domain{% endblock %}
+{% block page %}cover home{% endblock %}
 {% block content %}
-<div class="hero">
-    <h1>Search the subdomain index.</h1>
-    <p class="sub">Give it an apex domain and you get every subdomain on file.<br>Free, no token, live from the CT firehose.</p>
-</div>
+{% call parts::navbar() %}
+<main id="main">
+<canvas id="scene" aria-hidden="true"></canvas>
+<section class="hero" data-stop="hero">
+    <button class="icon" id="motion" type="button" hidden></button>
+    <div class="lead">
+        <h1>Every subdomain<br>of any domain</h1>
+        <p class="sub">Type a domain, see the names public records hold for it. Free and open source.</p>
+        {% call parts::form("", true) %}
+    </div>
+</section>
 
-<form class="search-form" action="/search" method="get" id="search-form">
-    <input type="text" name="q" id="apex-input" placeholder="example.com" autofocus
-           autocomplete="off" spellcheck="false" aria-label="Apex domain">
-    <button type="submit">Search</button>
-</form>
+<section class="wrap stop" data-stop="speed">
+    <div class="say">
+        <p class="huge"><span id="micro">17</span> µs</p>
+        <h2 class="title">to search a domain</h2>
+        <dl class="facts">
+            <div><dt>260,000</dt><dd>names indexed a second</dd></div>
+            <div><dt>1.4 GiB</dt><dd>of disk for 250 million names</dd></div>
+            <div><dt>25+</dt><dd>free sources to fill it from</dd></div>
+        </dl>
+    </div>
+</section>
 
-<div class="counter">
-    <strong>{{ total_records }}</strong> index records · {{ unique_names }}
-</div>
+<section class="wrap stop" data-stop="save">
+    <div class="say">
+        <h2 class="title">Keep watch on your domains</h2>
+        <p>Save the ones that matter and open them in one click. No account needed.</p>
+    </div>
+</section>
 
-<div class="ticker-box" id="ticker-box" style="display:none">
-    <div class="ticker-title">live from the CT firehose</div>
-    <ul class="names ticker" id="ticker"></ul>
-</div>
+<section class="wrap stop" data-stop="export">
+    <div class="say">
+        <h2 class="title">Take the whole list with you</h2>
+        <p>Copy it, or download it as text, JSON or CSV.</p>
+    </div>
+</section>
+
+<section class="wrap stop" id="compare" data-stop="compare">
+    <h2 class="title">Milliseconds, not seconds.</h2>
+    <div class="race" id="race">
+        <h3>Average time to search a domain</h3>
+        <ol>
+        <li class="us" data-ms="6" style="--part: 0.0006"><i class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6a9.4 9.4 0 0 1 9.4 9.4M12 21.4A9.4 9.4 0 0 1 2.6 12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></i><b>subscan</b><div class="bar"><em></em><output>6 ms</output></div></li>
+        <li data-ms="683" style="--at: 0; --part: 0.0628"><i class="mark"></i><b>HackerTarget</b><div class="bar"><em></em><output>0.68 s</output></div></li>
+        <li data-ms="2200" style="--at: 1; --part: 0.2022"><i class="mark"></i><b>Cert Spotter</b><div class="bar"><em></em><output>2.20 s</output></div></li>
+        <li data-ms="10882" style="--at: 2; --part: 1.0000"><i class="mark"></i><b>crt.sh</b><div class="bar"><em></em><output>10.88 s</output></div></li>
+        </ol>
+    </div>
+</section>
+
+<section class="wrap stop" id="use" data-stop="use">
+    <div class="say">
+        <h2 class="title">Use it from anywhere</h2>
+        <p>Your terminal, your own code or your AI agent. All of them ask the same index.</p>
+    </div>
+</section>
+
+<section class="wrap end" data-stop="end">
+    <h2 class="title">Run it on your own machine</h2>
+    <p class="sub">One program. No database server to look after.</p>
+    <div class="cta">
+        <a class="button" href="https://github.com/k6w/subscan">Get subscan</a>
+        <a class="button quiet" href="/app">Try the app</a>
+    </div>
+</section>
+</main>
+<footer class="site wrap">
+    <span>{{ total_records }} index records, {{ unique_names }}</span>
+    <span class="links"><a href="/docs">Docs</a><a href="/openapi.json">OpenAPI</a><a href="/metrics">Metrics</a></span>
+</footer>
 {% endblock %}

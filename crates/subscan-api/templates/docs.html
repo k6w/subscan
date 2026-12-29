@@ -1,50 +1,61 @@
 {% extends "base.html" %}
-{% block title %}docs — subscan{% endblock %}
+{% import "parts.html" as parts %}
+{% block title %}subscan docs{% endblock %}
 {% block content %}
-<div class="docs">
-    <h1 style="font-size:1.4rem">Documentation</h1>
+{% call parts::navbar() %}
 
-    <h2>Search the index</h2>
+<main class="page docs" id="main">
+<nav class="toc" aria-label="On this page">
+    <a href="#search">Search the index</a>
+    <a href="#mcp">MCP</a>
+    <a href="#cli">CLI</a>
+    <a href="#health">Health and metrics</a>
+</nav>
+<div class="prose">
+    <h1>Documentation</h1>
+    <h2 id="search">Search the index</h2>
     <p><code>GET /v1/search?apex=&lt;domain&gt;</code> returns one subdomain per line.
     The apex must be a registrable domain (eTLD+1). Free, no token, 100 requests
     per IP per day.</p>
-    <pre><code>curl "https://YOUR-SERVER/v1/search?apex=example.com"
-curl "https://YOUR-SERVER/v1/search?apex=example.com&format=json"
-curl "https://YOUR-SERVER/v1/search?apex=example.com&format=csv"</code></pre>
-    <table>
+    <figure class="code"><figcaption>Terminal</figcaption><pre data-lang="sh"><code>curl "https://YOUR-SERVER/v1/search?apex=example.com"
+curl "https://YOUR-SERVER/v1/search?apex=example.com&amp;format=json"
+curl "https://YOUR-SERVER/v1/search?apex=example.com&amp;format=csv"</code></pre></figure>
+    <div class="scroll"><table>
         <tr><th>parameter</th><th>description</th></tr>
         <tr><td><code>apex</code></td><td>required, registrable domain (eTLD+1)</td></tr>
         <tr><td><code>format</code></td><td><code>text</code> (default) | <code>json</code> | <code>csv</code></td></tr>
         <tr><td><code>limit</code></td><td>truncate results to N names</td></tr>
-    </table>
-    <p>subscan is fully free — no tokens, no tiers, no paid plans. The daily
+    </table></div>
+    <p>subscan is free: no tokens, no tiers, no paid plans. The daily
     limit exists purely as abuse protection.</p>
     <p>Responses carry <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and
     <code>X-Total-Count</code> headers. Exceeding the daily quota returns
     <code>429</code> with <code>Retry-After</code>.</p>
 
-    <h2>MCP for agent clients</h2>
+    <h2 id="mcp">MCP for agent clients</h2>
     <p>Point any MCP client at the streamable HTTP endpoint. It shares the free
     search budget of your IP. One tool: <code>search</code>.</p>
-    <pre><code>{
+    <figure class="code"><figcaption>MCP client settings</figcaption><pre data-lang="json"><code>{
   "mcpServers": {
     "subscan": {
       "type": "http",
       "url": "https://YOUR-SERVER/mcp"
     }
   }
-}</code></pre>
+}</code></pre></figure>
 
-    <h2>CLI</h2>
+    <h2 id="cli">CLI</h2>
     <p>The <code>subscan</code> command queries this API directly:</p>
-    <pre><code>cargo install subscan-cli
+    <figure class="code"><figcaption>Terminal</figcaption><pre data-lang="sh"><code>cargo install subscan-cli
 subscan search example.com
 subscan search example.com --format json --limit 100
-SUBSCAN_API_URL=https://YOUR-SERVER subscan search example.com</code></pre>
+SUBSCAN_API_URL=https://YOUR-SERVER subscan search example.com</code></pre></figure>
 
-    <h2>Health &amp; metrics</h2>
-    <p><code>GET /healthz</code> — liveness and index size.<br>
-       <code>GET /metrics</code> — Prometheus exposition.<br>
-       <code>GET /openapi.json</code> — machine-readable API spec.</p>
+    <h2 id="health">Health and metrics</h2>
+    <p><code>GET /healthz</code>: liveness and index size.<br>
+       <code>GET /metrics</code>: Prometheus exposition.<br>
+       <code>GET /openapi.json</code>: machine-readable API spec.</p>
+{% call parts::footer() %}
 </div>
+</main>
 {% endblock %}

@@ -54,7 +54,7 @@ async fn landing_page_shows_counter_and_form() {
     let body = reqwest::get(app.url("/")).await.unwrap();
     assert_eq!(body.status(), 200);
     let html = body.text().await.unwrap();
-    assert!(html.contains("Search the subdomain index"));
+    assert!(html.contains("Every subdomain"));
     assert!(
         html.contains("index records"),
         "honest counter label present"
@@ -161,11 +161,54 @@ async fn docs_robots_favicon_assets() {
             .contains("svg+xml")
     );
 
+    for (path, kind) in [
+        ("/assets/earth.jpg", "image/jpeg"),
+        ("/assets/app.webp", "image/webp"),
+        ("/assets/tools.webp", "image/webp"),
+        ("/assets/rivals.webp", "image/webp"),
+    ] {
+        let picture = reqwest::get(app.url(path)).await.unwrap();
+        assert_eq!(picture.status(), 200);
+        assert_eq!(picture.headers()["content-type"], kind);
+    }
+
     let css = reqwest::get(app.url("/assets/style.css")).await.unwrap();
     assert!(css.text().await.unwrap().contains("--accent"));
 
     let js = reqwest::get(app.url("/assets/app.js")).await.unwrap();
     assert_eq!(js.status(), 200);
+
+    let home = reqwest::get(app.url("/app")).await.unwrap();
+    assert_eq!(home.status(), 200);
+    assert!(home.text().await.unwrap().contains("Your domains"));
+}
+
+#[tokio::test]
+async fn fonts_are_served_and_unknown_ones_are_404() {
+    let dir = tempfile::TempDir::new().unwrap();
+    let app = start(dir.path()).await;
+
+    // Every face the stylesheet names must be compiled in.
+    let css = reqwest::get(app.url("/assets/style.css")).await.unwrap();
+    let css = css.text().await.unwrap();
+    let mut faces = 0;
+    for part in css
+        .split("url(")
+        .filter(|p| p.starts_with("/assets/fonts/"))
+    {
+        let path = part.split(')').next().unwrap();
+        let font = reqwest::get(app.url(path)).await.unwrap();
+        assert_eq!(font.status(), 200, "{path}");
+        assert_eq!(font.headers()["content-type"], "font/woff2");
+        assert_eq!(&font.bytes().await.unwrap()[..4], b"wOF2");
+        faces += 1;
+    }
+    assert_eq!(faces, 2);
+
+    let missing = reqwest::get(app.url("/assets/fonts/nope.woff2"))
+        .await
+        .unwrap();
+    assert_eq!(missing.status(), 404);
 }
 
 #[tokio::test]

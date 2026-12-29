@@ -1,43 +1,74 @@
 {% extends "base.html" %}
-{% block title %}{{ query }} — subscan{% endblock %}
+{% import "parts.html" as parts %}
+{% block title %}{% if query.is_empty() %}subscan{% else %}{{ query }} on subscan{% endif %}{% endblock %}
+{% block page %}inner workspace{% endblock %}
 {% block content %}
-<form class="search-form" action="/search" method="get" id="search-form">
-    <input type="text" name="q" id="apex-input" value="{{ query }}"
-           autocomplete="off" spellcheck="false" aria-label="Apex domain">
-    <button type="submit">Search</button>
-</form>
-<div id="live-hint" class="notice" style="display:none"></div>
-
+<div class="app">
+    <aside class="side" aria-label="Your domains">
+        <a class="brand" href="/"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6a9.4 9.4 0 0 1 9.4 9.4M12 21.4A9.4 9.4 0 0 1 2.6 12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>subscan</a>
+        {% call parts::form(query, query.is_empty()) %}
+        <div id="saved-box" hidden><h2>Saved</h2><ul id="saved"></ul></div>
+        <div id="recent-box" hidden><h2>Recent</h2><ul id="recent"></ul></div>
+        <div class="connect">{% call parts::connect() %}</div>
+    </aside>
+    <main class="sheet" id="main">
+        <div class="crumbs"><a href="/app">Domains</a>{% if !query.is_empty() %}<i>›</i><span>{% if apex.is_empty() %}{{ query }}{% else %}{{ apex }}{% endif %}</span>{% endif %}
+            {% if !apex.is_empty() %}<button class="star" id="star" type="button" data-apex="{{ apex }}" data-total="{{ total }}" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span>Save</span></button>{% endif %}</div>
+        <div class="sheet-body">
 {% if let Some(error) = error %}
-<div class="notice">{{ error }}</div>
+<div role="alert"><h1 class="notice">{{ error }}</h1></div>
 {% else if let Some(names) = names %}
 <div class="results-meta">
-    <span><strong>{{ total }}</strong> subdomains for <strong>{{ apex }}</strong>{% if total_pages > 1 %} · page {{ page }}/{{ total_pages }}{% endif %}</span>
-    <span class="actions">
-        <button class="copy-btn" id="copy-all" type="button">copy all</button>
-        <a href="/v1/search?apex={{ urlencoded_apex }}">raw</a>
-        <a href="/v1/search?apex={{ urlencoded_apex }}&format=json">json</a>
-        <a href="/v1/search?apex={{ urlencoded_apex }}&format=csv">csv</a>
-    </span>
+    <div class="head"><i class="tile big" data-tile="{{ apex }}"></i>
+    <h1><strong>{{ total }}</strong> subdomains for <span class="apex-name">{{ apex }}</span>{% if total_pages > 1 %} <small>page {{ page }}/{{ total_pages }}</small>{% endif %}</h1></div>
+    {% if !names.is_empty() %}
+    <div class="tools">
+        <input id="filter" type="search" placeholder="Filter {% if total_pages > 1 %}this page{% else %}names{% endif %}" aria-label="Filter the names shown" autocomplete="off" spellcheck="false">
+        <details class="export" id="export">
+            <summary>Export<svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary>
+            <div class="menu">
+                <button id="copy-all" type="button"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy {% if total_pages > 1 %}this page{% else %}all{% endif %}</span></button>
+                <a href="/v1/search?apex={{ urlencoded_apex }}" download="{{ apex }}.txt"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg>Text<small>.txt</small></a>
+                <a href="/v1/search?apex={{ urlencoded_apex }}&format=json" download="{{ apex }}.json"><svg class="i" aria-hidden="true"><use href="#i-json"/></svg>JSON<small>.json</small></a>
+                <a href="/v1/search?apex={{ urlencoded_apex }}&format=csv" download="{{ apex }}.csv"><svg class="i" aria-hidden="true"><use href="#i-csv"/></svg>CSV<small>.csv</small></a>
+            </div>
+        </details>
+    </div>
+    {% endif %}
 </div>
 
 {% if names.is_empty() %}
-<div class="notice">No subdomains on file for this domain (yet).</div>
+<p class="notice">Nothing on file for this domain yet. New names arrive as certificates are logged.</p>
 {% else %}
 <ul class="names">
     {% for name in names %}
     <li>
-        <span class="hostname">{{ name }}</span>
-        <a class="open-host" href="https://{{ name }}.{{ apex }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ name }}.{{ apex }}">open ↗</a>
+        <span class="hostname"><b>{{ name }}</b><wbr>.{{ apex }}</span>
+        <a class="open-host" href="https://{{ name }}.{{ apex }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ name }}.{{ apex }}"><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a>
     </li>
     {% endfor %}
 </ul>
 {% if total_pages > 1 %}
-<div class="pagination">
-    {% if page > 1 %}<a href="/search?q={{ urlencoded_query }}&page={{ page - 1 }}">&larr; prev</a>{% else %}<span class="disabled">&larr; prev</span>{% endif %}
-    {% if page < total_pages %}<a href="/search?q={{ urlencoded_query }}&page={{ page + 1 }}">next &rarr;</a>{% else %}<span class="disabled">next &rarr;</span>{% endif %}
+<nav class="pagination" aria-label="Pages">
+    {% if page > 1 %}<a rel="prev" href="/search?q={{ urlencoded_query }}&page={{ page - 1 }}">Previous page</a>{% else %}<span></span>{% endif %}
+    {% if page < total_pages %}<a rel="next" href="/search?q={{ urlencoded_query }}&page={{ page + 1 }}">Next page</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+{% else %}
+<div class="home-app">
+    <h1>Your domains</h1>
+    <p id="shelf-note">Nothing saved yet. Open a domain and press Save.</p>
+    <ul class="shelf" id="shelf"></ul>
+    <h2>Try one</h2>
+    <ul class="shelf">
+        <li><a href="/search?q=github.com"><i class="tile" data-tile="github.com">G</i><b>github.com</b></a></li>
+        <li><a href="/search?q=netflix.com"><i class="tile" data-tile="netflix.com">N</i><b>netflix.com</b></a></li>
+        <li><a href="/search?q=namecheap.com"><i class="tile" data-tile="namecheap.com">N</i><b>namecheap.com</b></a></li>
+    </ul>
 </div>
 {% endif %}
-{% endif %}
-{% endif %}
+        </div>
+    </main>
+</div>
 {% endblock %}

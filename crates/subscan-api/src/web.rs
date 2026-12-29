@@ -1,6 +1,6 @@
 use askama::Template;
 use axum::body::Body;
-use axum::extract::{Query as QueryParams, State};
+use axum::extract::{Path, Query as QueryParams, State};
 use axum::http::{StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
 use serde::Deserialize;
@@ -11,10 +11,28 @@ const STYLE_CSS: &str = include_str!("../assets/style.css");
 const APP_JS: &str = include_str!("../assets/app.js");
 const FAVICON_SVG: &str = include_str!("../assets/favicon.svg");
 
+macro_rules! fonts {
+    ($($name:literal),* $(,)?) => {
+        &[$(($name, include_bytes!(concat!("../assets/fonts/", $name)))),*]
+    };
+}
+
+/// Self-hosted faces, compiled in; licences are in assets/fonts.
+const FONTS: &[(&str, &[u8])] = fonts!["inter.woff2", "geist-mono.woff2"];
+
+/// City lights at night, NASA Earth Observatory; see assets/fonts/LICENSES.md.
+const EARTH: &[u8] = include_bytes!("../assets/earth.jpg");
+/// The results page, shown on the 3D slab of the landing page.
+const APP_SHOT: &[u8] = include_bytes!("../assets/app.webp");
+/// The slab's second screen: a terminal and an AI agent.
+const TOOLS_SHOT: &[u8] = include_bytes!("../assets/tools.webp");
+/// The icons of the services in the speed comparison, side by side.
+const RIVALS: &[u8] = include_bytes!("../assets/rivals.webp");
+
 #[derive(Template)]
 #[template(path = "landing.html")]
 pub struct LandingTemplate {
-    pub total_records: u64,
+    pub total_records: String,
     pub unique_names: String,
 }
 
@@ -26,7 +44,7 @@ pub struct SearchTemplate {
     pub urlencoded_apex: String,
     pub apex: String,
     pub names: Option<Vec<String>>,
-    pub total: usize,
+    pub total: String,
     pub page: u64,
     pub total_pages: u64,
     pub error: Option<String>,
@@ -39,6 +57,32 @@ pub struct DocsTemplate;
 #[derive(Template)]
 #[template(path = "404.html")]
 pub struct NotFoundTemplate;
+
+/// 5200 -> 5,200
+fn group_thousands(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// Changes whenever a stylesheet or script does, so a browser never pairs a new
+/// page with old assets. FNV-1a over the embedded files.
+pub(crate) fn version() -> &'static str {
+    static VERSION: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    VERSION.get_or_init(|| {
+        let bytes = [STYLE_CSS, APP_JS].into_iter().flat_map(str::bytes);
+        let hash = bytes.fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        });
+        format!("{hash:016x}")
+    })
+}
 
 fn render<T: Template>(t: &T) -> Response {
     match t.render() {
@@ -53,9 +97,9 @@ fn render<T: Template>(t: &T) -> Response {
 pub async fn landing(State(state): State<std::sync::Arc<crate::state::AppState>>) -> Response {
     let unique = *state.unique_names.read().unwrap();
     render(&LandingTemplate {
-        total_records: state.index.total_index_records() as u64,
+        total_records: group_thousands(state.index.total_index_records() as u64),
         unique_names: match unique {
-            Some(n) => format!("~{n} unique subdomains"),
+            Some(n) => format!("~{} unique subdomains", group_thousands(n)),
             None => "and growing".to_string(),
         },
     })
@@ -88,7 +132,7 @@ pub async fn search_page(
             urlencoded_apex: String::new(),
             apex: String::new(),
             names: None,
-            total: 0,
+            total: "0".to_string(),
             page: 1,
             total_pages: 1,
             error: Some(format!("invalid domain: {e}")),
@@ -100,7 +144,7 @@ pub async fn search_page(
                 urlencoded_apex: String::new(),
                 apex: String::new(),
                 names: None,
-                total: 0,
+                total: "0".to_string(),
                 page: 1,
                 total_pages: 1,
                 error: Some("that suffix isn't a known public suffix".to_string()),
@@ -111,7 +155,7 @@ pub async fn search_page(
                 urlencoded_apex: String::new(),
                 apex: String::new(),
                 names: None,
-                total: 0,
+                total: "0".to_string(),
                 page: 1,
                 total_pages: 1,
                 error: Some(format!(
@@ -136,7 +180,7 @@ pub async fn search_page(
                     urlencoded_apex: urlencode(&apex),
                     apex,
                     names: Some(names[start..end].to_vec()),
-                    total,
+                    total: group_thousands(total as u64),
                     page,
                     total_pages,
                     error: None,
@@ -146,6 +190,21 @@ pub async fn search_page(
     };
 
     render(&template)
+}
+
+/// The app with no domain open: saved domains, kept in the browser.
+pub async fn app_page() -> Response {
+    render(&SearchTemplate {
+        query: String::new(),
+        urlencoded_query: String::new(),
+        urlencoded_apex: String::new(),
+        apex: String::new(),
+        names: None,
+        total: "0".to_string(),
+        page: 1,
+        total_pages: 1,
+        error: None,
+    })
 }
 
 pub async fn docs_page() -> Response {
@@ -176,6 +235,47 @@ pub async fn app_js() -> Response {
 
 pub async fn favicon() -> Response {
     static_response(FAVICON_SVG, "image/svg+xml")
+}
+
+fn image(bytes: &'static [u8], kind: &'static str) -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, kind),
+            (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
+        ],
+        bytes,
+    )
+        .into_response()
+}
+
+pub async fn earth() -> Response {
+    image(EARTH, "image/jpeg")
+}
+
+pub async fn app_shot() -> Response {
+    image(APP_SHOT, "image/webp")
+}
+
+pub async fn tools_shot() -> Response {
+    image(TOOLS_SHOT, "image/webp")
+}
+
+pub async fn rivals() -> Response {
+    image(RIVALS, "image/webp")
+}
+
+pub async fn font(Path(file): Path<String>) -> Response {
+    match FONTS.iter().find(|(name, _)| *name == file) {
+        Some((_, bytes)) => (
+            [
+                (header::CONTENT_TYPE, "font/woff2"),
+                (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
+            ],
+            *bytes,
+        )
+            .into_response(),
+        None => not_found().await,
+    }
 }
 
 fn static_response(body: &'static str, content_type: &'static str) -> Response {
