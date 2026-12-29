@@ -1,104 +1,88 @@
+<div align="center">
+
+<img src="crates/subscan-api/assets/favicon.svg" width="72" alt="">
+
 # subscan
 
-## The absurdly fast, billion-scale subdomain intelligence engine you can run on one ordinary machine.
+**Every subdomain of any domain, from an index on your own machine.**
 
-**5.3 billion names. About 9 GiB on disk. 17 µs warm queries. Approximately zero index RAM.**
+[Quick start](#quick-start) · [API](#api) · [Sources](#sources) · [Deploy](deploy/DEPLOY.md)
 
-subscan turns the public internet's scattered subdomain exhaust—Certificate Transparency, passive DNS, web archives, code search, threat intelligence, and active probing—into one brutally compact, self-hosted search engine.
+[![CI](https://github.com/k6w/subscan/actions/workflows/ci.yml/badge.svg)](https://github.com/k6w/subscan/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-111)](LICENSE-MIT)
 
-No Elasticsearch cluster. No database server. No API tokens. No premium tier. No artificial scarcity. Just one Rust binary, your data, and answers fast enough to feel instantaneous.
+<br>
 
-| The headline numbers | |
-|---|---:|
-| Extrapolated capacity | **5.3B names ≈ 9 GiB disk** |
-| Measured index density | **0.27 bytes/name** on multi-level-heavy data |
-| Warm query latency | **17 µs p50 · 29 µs p99** |
-| Cold query latency | **39 µs p50** |
-| Ingest throughput | **~260k names/sec** with bloom dedup |
-| Certificate parsing | **~730k certs/sec/core** |
-| Data sources | **25+ free sources** |
-| Index memory model | **mmap-backed · ~0 GiB heap** |
+<img src="docs/screenshots/subscan-home.png" alt="The subscan home page: a search box above the app, with the Earth at night behind it">
 
-> Internet-scale subdomain intelligence should not require internet-scale infrastructure.
+</div>
 
-![subscan home — billion-scale subdomain search from one self-hosted binary](docs/screenshots/subscan-home.png)
+<br>
 
----
+Type a domain and see the names public records hold for it. subscan collects them from certificate logs, passive DNS, web archives and more, packs them into one small index, and serves it from a single Rust program. No database server to look after.
 
-## Search the internet's attack surface like it is a local file
+## Fast
 
-Give subscan an apex. Get every indexed subdomain in microseconds. Open a discovered host directly, copy the entire result set, or export it as raw text, JSON, or CSV.
+| | |
+|:--|:--|
+| **17 µs** | to look up a domain in the index (median, warm; 29 µs at p99) |
+| **260,000** | names indexed a second |
+| **1.4 GiB** | of disk for 250 million names |
+| **25+** | free sources to fill it from |
 
-![subscan search results with direct host links and export controls](docs/screenshots/subscan-search.png)
+<img src="docs/screenshots/subscan-speed.png" alt="Average time to search a domain: subscan 6 ms, HackerTarget 0.68 s, Cert Spotter 2.20 s, crt.sh 10.88 s">
 
-The same index is available everywhere you need it:
+<sub>Average time for a whole request, December 2026. subscan was searched on the same PC, for a different domain than the others, which answer over the internet. crt.sh answered 5 of 12 searches that day; only those count.</sub>
 
-- a minimal dark-mode web interface;
-- a scriptable CLI;
-- a streaming HTTP API with text, JSON, and CSV responses;
-- an MCP server that gives AI agents direct access to the index;
-- an SSE firehose for newly discovered names;
-- OpenAPI documentation and Prometheus metrics out of the box.
+## What you get
 
-![subscan built-in HTTP API and MCP documentation](docs/screenshots/subscan-api-docs.png)
+<img src="docs/screenshots/subscan-search.png" alt="Search results for namecheap.com with the export menu open">
 
-```console
-$ subscan search example.com
-api
-cdn
-mail
-www
-...
-```
+- **Web app.** Search, filter, save the domains you care about, and export as text, JSON or CSV.
+- **Command line.** `subscan search example.com`, ready to pipe.
+- **HTTP API.** Streams its results, with an OpenAPI spec and Prometheus metrics.
+- **AI agents.** A built-in MCP server lets them ask the same index.
+- **Live feed.** New names as they are indexed, over server-sent events.
 
-This is not a thin UI wrapped around somebody else's paid API. subscan owns the entire pipeline: collection, normalization, lossless deduplication, compression, indexing, querying, streaming, and serving.
+## Quick start
 
----
-
-## Quick Start
-
-### 1. Build
+**1. Build**
 
 ```sh
-cargo build --release -p subscan-api -p subscan-ingest
-```
-
-### 2. Ingest data
-
-```sh
+cargo build --release
 mkdir data
+```
 
-# Tail live CT logs (starts filling index immediately)
+**2. Fill the index**
+
+```sh
+# Follow the live certificate logs
 ./target/release/subscan-ingest ./data ./cursors.db --max-logs 4
 
-# Or bulk-import from a free source
+# Or start with a ready-made list
 ./target/release/subscan-backfill hagezi --data-dir ./data --list heavy
 ```
 
-### 3. Serve
+**3. Run it**
 
 ```sh
 ./target/release/subscan-api --data-dir ./data --listen 127.0.0.1:8080
 ```
 
-Open http://127.0.0.1:8080. Instant search, live ticker, dark mode.
-
-### 4. Query
+Open <http://127.0.0.1:8080>, or ask from the terminal:
 
 ```sh
-# API
-curl "http://127.0.0.1:8080/v1/search?apex=example.com"
-curl "http://127.0.0.1:8080/v1/find?q=api"
-curl "http://127.0.0.1:8080/v1/top?n=100"
-
-# CLI
 cargo install --path crates/subscan-cli
 SUBSCAN_API_URL=http://localhost:8080 subscan search example.com
 ```
 
----
+To run it as a service, see the [deployment guide](deploy/DEPLOY.md).
 
-## API Reference
+## API
+
+```sh
+curl "http://127.0.0.1:8080/v1/search?apex=example.com&format=json"
+```
 
 | Endpoint | Method | Description |
 |---|---|---|
@@ -111,55 +95,16 @@ SUBSCAN_API_URL=http://localhost:8080 subscan search example.com
 | `/metrics` | GET | Prometheus metrics |
 | `/openapi.json` | GET | OpenAPI spec |
 
-**Rate limits:** 100 requests/day/IP (abuse protection only, service is free).
+Requests are limited per IP address. Set your own limit with `--rate-limit`.
 
----
+<img src="docs/screenshots/subscan-api-docs.png" alt="The built-in documentation page">
 
-## Architecture
+## Sources
 
-```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│  CT Logs     │     │  Bulk        │     │  Active      │
-│  (live tail) │     │  (backfill)  │     │  (DNS probe) │
-└──────┬───────┘     └──────┬───────┘     └──────┬───────┘
-       │                    │                    │
-       └────────────────────┼────────────────────┘
-                            │
-                     ┌──────▼──────┐
-                     │  Segment    │  ← FrontZstdRev codec
-                     │  Writer     │  ← bloom dedup
-                     └──────┬──────┘
-                            │
-                     ┌──────▼──────┐
-                     │  idx v3     │  ← mmap'd, binary-searched
-                     │  (0.27 B/n) │  ← apex-level cache
-                     └──────┬──────┘
-                            │
-              ┌─────────────┼─────────────┐
-              │             │             │
-       ┌──────▼──────┐ ┌───▼────┐ ┌──────▼──────┐
-       │  HTTP API   │ │  MCP   │ │  Web UI     │
-       │  (axum)     │ │ server │ │  (askama)   │
-       └─────────────┘ └────────┘ └─────────────┘
-```
+Certificate logs, passive DNS, web archives, code search, threat intelligence and active DNS probing. Many need no account; the rest take a key or login.
 
-### Performance
-
-| Metric | Value |
-|---|---|
-| Query latency (warm) | **17 µs** p50, 29 µs p99 |
-| Query latency (cold) | **39 µs** p50 |
-| Index density | **0.27 bytes/name** (multi-level-heavy) |
-| Capacity (measured) | 250M names = 1.4 GiB disk, ~0 GiB RAM |
-| Capacity (extrapolated) | 5.3B names ≈ 9 GiB disk |
-| Cert parsing | ~730k certs/sec/core |
-| Writer throughput | ~260k names/sec with bloom dedup |
-
----
-
-## Data Sources
-
-subscan aggregates 25+ free sources across CT logs, passive DNS, web archives, code search, and threat intelligence.
+<details>
+<summary><b>All sources and their commands</b></summary>
 
 ### CT Logs & Certificate Transparency
 
@@ -220,35 +165,10 @@ subscan aggregates 25+ free sources across CT logs, passive DNS, web archives, c
 | HaGeZi lists | Curated | Varies | None | `backfill hagezi` |
 | ProjectDiscovery Chaos | API | Varies | Free key | `backfill chaos` |
 
-### Additional Free Sources (Catalogued)
+</details>
 
-The following sources are documented and available for future integration:
-
-| Source | Type | Free Limit | URL |
-|---|---|---|---|
-| MerkleMap | DNS DB | 4B+ records | merklemap.info |
-| DomainsProject.org | Bulk list | 3.2B+ domains | domainsproject.org |
-| CIRCL passiveDNS | API | Free | passive.circl.lu |
-| DNSArchive | Search | 509M+ domains | dnsarchive.com |
-| cert.sh PostgreSQL | DB | Open | cert.sh (port 5432) |
-| CertDB (Intrusix) | CT+Scan | 1000/day | certdb.io |
-| crtlog.com | CT+IP | 20/day | crtlog.com |
-| PhishStats | Feed | 150/day | phishstats.info |
-| Enterno.io | CT+DNS | 100/day | enterno.io |
-| OTI Labs | TLS | 1000/mo | otilabs.io |
-| EdgeDNS CT | CT | 200/mo | edgedns.com |
-| C99.nl | CT | Unlimited | c99.nl |
-| Reconeer | Recon | 10/day | reconeer.io |
-| DomScan | Multi-source | 10K credits/mo | domscan.io |
-| Spamhaus DQS | DNS | Non-commercial | spamhaus.org |
-| CAIDA Datasets | Bulk | Free (1yr old) | caida.org |
-| ip.thc.org | rDNS | Complete IPv4 | ip.thc.org |
-| n0kovo wordlist | Wordlist | 3M entries | github.com/n0kovo |
-| All-In-One DNS WL | Wordlist | 20.7M entries | github.com/danielmiessler |
-
----
-
-## Backfill Commands
+<details>
+<summary><b>Backfill examples</b></summary>
 
 ```sh
 # Build all backfill tools
@@ -296,21 +216,10 @@ subscan-backfill xreverselabs --data-dir ./data --input /path/to/extract.txt
 
 All commands support `--politeness MS` to control request delay and `--domains FILE` for custom target lists.
 
----
+</details>
 
-## Deployment
-
-See [deploy/DEPLOY.md](deploy/DEPLOY.md) for systemd units and cloudflared tunnel setup.
-
-```sh
-# Quick local deploy
-cargo build --release
-./target/release/subscan-api --data-dir ./data --listen 0.0.0.0:8080
-```
-
----
-
-## Configuration
+<details>
+<summary><b>API keys and settings</b></summary>
 
 | Env Variable | Description |
 |---|---|
@@ -325,9 +234,53 @@ cargo build --release
 | `NETLAS_API_KEY` | Netlas.io API key |
 | `GITHUB_TOKEN` | GitHub personal access token |
 
----
+</details>
 
-## Crate Structure
+<details>
+<summary><b>Sources we may add later</b></summary>
+
+The following sources are documented and available for future integration:
+
+| Source | Type | Free Limit | URL |
+|---|---|---|---|
+| MerkleMap | DNS DB | 4B+ records | merklemap.info |
+| DomainsProject.org | Bulk list | 3.2B+ domains | domainsproject.org |
+| CIRCL passiveDNS | API | Free | passive.circl.lu |
+| DNSArchive | Search | 509M+ domains | dnsarchive.com |
+| cert.sh PostgreSQL | DB | Open | cert.sh (port 5432) |
+| CertDB (Intrusix) | CT+Scan | 1000/day | certdb.io |
+| crtlog.com | CT+IP | 20/day | crtlog.com |
+| PhishStats | Feed | 150/day | phishstats.info |
+| Enterno.io | CT+DNS | 100/day | enterno.io |
+| OTI Labs | TLS | 1000/mo | otilabs.io |
+| EdgeDNS CT | CT | 200/mo | edgedns.com |
+| C99.nl | CT | Unlimited | c99.nl |
+| Reconeer | Recon | 10/day | reconeer.io |
+| DomScan | Multi-source | 10K credits/mo | domscan.io |
+| Spamhaus DQS | DNS | Non-commercial | spamhaus.org |
+| CAIDA Datasets | Bulk | Free (1yr old) | caida.org |
+| ip.thc.org | rDNS | Complete IPv4 | ip.thc.org |
+| n0kovo wordlist | Wordlist | 3M entries | github.com/n0kovo |
+| All-In-One DNS WL | Wordlist | 20.7M entries | github.com/danielmiessler |
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Certificate logs] --> W
+    B[Bulk sources] --> W
+    C[DNS probing] --> W
+    W[Writer<br>removes duplicates, compresses] --> I[(Index<br>memory-mapped)]
+    I --> D[Web app]
+    I --> E[HTTP API]
+    I --> F[MCP server]
+    E --> G[Command line]
+```
+
+<details>
+<summary><b>The crates</b></summary>
 
 | Crate | Purpose |
 |---|---|
@@ -343,8 +296,8 @@ cargo build --release
 | `subscan-backfill` | 25 backfill data source modules |
 | `subscan-bench` | Benchmark harness |
 
----
+</details>
 
 ## License
 
-Licensed under the [MIT license](LICENSE-MIT).
+[MIT](LICENSE-MIT). The bundled fonts, icons and Earth image have [their own licenses](crates/subscan-api/assets/fonts/LICENSES.md).
