@@ -1,0 +1,36 @@
+{% macro navbar() %}
+<header class="navbar">
+    <a class="brand" href="/"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6a9.4 9.4 0 0 1 9.4 9.4M12 21.4A9.4 9.4 0 0 1 2.6 12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>subscan</a>
+    <nav aria-label="Site"><span class="glide" aria-hidden="true"></span>
+        <a href="/docs">Docs</a>
+        <a href="/openapi.json">API</a>
+        <a href="https://github.com/k6w/subscan">GitHub</a>
+    </nav>
+    <a class="button" href="/app">Open app</a>
+</header>
+{% endmacro %}
+
+{% macro form(value, focus) %}
+<div class="slot"><form class="search-form" action="/search" method="get" id="search-form" role="search">
+    <input type="text" name="q" id="apex-input" value="{{ value }}" placeholder="example.com"
+           {% if focus %}autofocus{% endif %} required inputmode="url" enterkeyhint="search"
+           autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Apex domain">
+    <button type="submit" aria-label="Search"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+</form></div>
+{% endmacro %}
+
+{% macro footer() %}
+<footer class="site">
+    <span>Every name here comes from public sources.</span>
+    <span class="links"><a href="/docs">Docs</a><a href="/openapi.json">OpenAPI</a><a href="/metrics">Metrics</a></span>
+</footer>
+{% endmacro %}
+
+{% macro connect() %}
+<h2>Connect</h2>
+<ul>
+    <li><a href="/docs#search"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg><span>HTTP API</span></a></li>
+    <li><a href="/docs#cli"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg><span>Command line</span></a></li>
+    <li><a href="/docs#mcp"><svg class="i" aria-hidden="true"><use href="#i-agent"/></svg><span>AI agents</span></a></li>
+</ul>
+{% endmacro %}

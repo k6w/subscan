@@ -4,25 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}subscan{% endblock %}</title>
+    <meta name="description" content="Type a domain and get every subdomain on file. Free, no token, fed by certificate transparency logs.">
+    <meta name="theme-color" content="#000000">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/style.css?v=2">
+    <link rel="preload" href="/assets/fonts/inter.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/style.css?v={{ crate::web::version() }}">
 </head>
-<body>
-    <div class="container">
-        <header class="site">
-            <a class="brand" href="/">subscan</a>
-            <nav>
-                <a href="/search">search</a>
-                <a href="/docs">docs</a>
-                <a href="/openapi.json">api</a>
-            </nav>
-        </header>
-        {% block content %}{% endblock %}
-        <footer class="site">
-            <span>subscan — subdomain enumeration via certificate transparency</span>
-            <span><a href="/openapi.json">OpenAPI</a> · <a href="/metrics">metrics</a></span>
-        </footer>
+<body class="{% block page %}inner{% endblock %}">
+    <a class="skip" href="#main">Skip to content</a>
+    {% include "icons.html" %}
+    <div id="app">
+    {% block content %}{% endblock %}
     </div>
-    <script src="/assets/app.js?v=2"></script>
+    <script src="/assets/app.js?v={{ crate::web::version() }}"></script>
 </body>
 </html>

@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block title %}404 — subscan{% endblock %}
+{% import "parts.html" as parts %}
+{% block title %}404: not on file{% endblock %}
+{% block page %}cover lone{% endblock %}
 {% block content %}
-<div class="hero">
-    <h1>404</h1>
-    <p class="sub">That page isn't in the index either.</p>
-    <form class="search-form" action="/search" method="get">
-        <input type="text" name="q" placeholder="example.com" aria-label="Apex domain">
-        <button type="submit">Search</button>
-    </form>
-</div>
+{% call parts::navbar() %}
+<main class="lost wrap" id="main">
+    <h1>Nothing here</h1>
+    <p>Search for a domain instead.</p>
+    {% call parts::form("", false) %}
+</main>
+<div class="wrap">{% call parts::footer() %}</div>
 {% endblock %}
