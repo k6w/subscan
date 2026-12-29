@@ -1,6 +1,5 @@
 use std::fs::File;
 use std::io;
-use std::os::unix::fs::FileExt;
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -9,6 +8,28 @@ use quick_cache::sync::Cache;
 
 use subscan_codec::{Codec, NameBlock};
 use subscan_index::store::{Reload, ShardStore};
+
+#[cfg(unix)]
+fn read_exact_at(file: &File, buf: &mut [u8], offset: u64) -> io::Result<()> {
+    std::os::unix::fs::FileExt::read_exact_at(file, buf, offset)
+}
+
+#[cfg(windows)]
+fn read_exact_at(file: &File, mut buf: &mut [u8], mut offset: u64) -> io::Result<()> {
+    use std::os::windows::fs::FileExt;
+    while !buf.is_empty() {
+        match file.seek_read(buf, offset) {
+            Ok(0) => return Err(io::ErrorKind::UnexpectedEof.into()),
+            Ok(n) => {
+                buf = &mut buf[n..];
+                offset += n as u64;
+            }
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(())
+}
 
 #[derive(Debug, thiserror::Error)]
 pub enum QueryError {
@@ -209,7 +230,7 @@ impl QueryIndex {
                 self.stats.cache_misses.fetch_add(1, Ordering::Relaxed);
 
                 let mut buf = vec![0u8; len as usize];
-                state.seg.read_exact_at(&mut buf, offset)?;
+                read_exact_at(&state.seg, &mut buf, offset)?;
                 self.stats
                     .bytes_read
                     .fetch_add(len as u64, Ordering::Relaxed);
@@ -255,7 +276,7 @@ impl QueryIndex {
         self.stats.cache_misses.fetch_add(1, Ordering::Relaxed);
 
         let mut buf = vec![0u8; len];
-        state.seg.read_exact_at(&mut buf, offset)?;
+        read_exact_at(&state.seg, &mut buf, offset)?;
         self.stats
             .bytes_read
             .fetch_add(len as u64, Ordering::Relaxed);
